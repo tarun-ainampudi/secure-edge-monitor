@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Edge Monitor</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Edge Monitor</h1>
+    <nav>
+      <button data-tab="events" class="active">Events</button>
+      <button data-tab="dead">Dead Letters</button>
+      <button data-tab="chat">Diagnostics</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="stats" class="cards"></section>
+
+    <!-- Events -->
+    <section id="tab-events" class="tab">
+      <div class="filters">
+        <input id="f-device" placeholder="Device ID">
+        <select id="f-severity">
+          <option value="">All severities</option>
+          <option>DEBUG</option><option>INFO</option><option>WARNING</option>
+          <option>ERROR</option><option>CRITICAL</option>
+        </select>
+        <select id="f-ack">
+          <option value="">Ack: any</option>
+          <option value="false">Unacknowledged</option>
+          <option value="true">Acknowledged</option>
+        </select>
+        <button id="f-apply">Apply</button>
+        <button id="f-refresh" class="secondary">Refresh</button>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Time</th><th>Device</th><th>Subsystem</th><th>Severity</th><th>Message</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody id="events-body"></tbody>
+      </table>
+      <div class="pager">
+        <button id="prev" class="secondary">Prev</button>
+        <span id="page-info"></span>
+        <button id="next" class="secondary">Next</button>
+      </div>
+    </section>
+
+    <!-- Dead letters -->
+    <section id="tab-dead" class="tab hidden">
+      <table>
+        <thead><tr><th>Reason</th><th>Data</th></tr></thead>
+        <tbody id="dead-body"></tbody>
+      </table>
+    </section>
+
+    <!-- Chat -->
+    <section id="tab-chat" class="tab hidden">
+      <div id="chat-log" class="chat-log"></div>
+      <form id="chat-form" class="chat-form">
+        <textarea id="chat-input" rows="1" placeholder="Ask about your telemetry... (Enter to send)"></textarea>
+        <button type="submit">Send</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
