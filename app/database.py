@@ -132,10 +132,7 @@ def get_stats():
         EventRecord.is_acknowledged, func.count().label("count")
     ).group_by(EventRecord.is_acknowledged)
 
-    stats = {
-        "severity": {},
-        "acknowledgement": {}
-    }
+    stats = {"severity": {}, "acknowledgement": {}}
 
     try:
         with SessionLocal.begin() as session:
@@ -149,7 +146,25 @@ def get_stats():
                 stats["acknowledgement"][a.is_acknowledged] = a.count
 
             return stats
-        
+
     except Exception as e:
         print(f"[Error] Getting stats: {e}")
         return stats
+
+
+def get_events(limit=20, offset=0, device_id=None, severity=None, acknowledged=None):
+    query = select(EventRecord).order_by(EventRecord.timestamp.desc())
+    if device_id:
+        query = query.where(EventRecord.device_id == device_id)
+    if severity:
+        query = query.where(EventRecord.severity == severity)
+    if acknowledged is not None:
+        query = query.where(EventRecord.is_acknowledged.is_(acknowledged))
+    query = query.limit(limit).offset(offset)
+
+    try:
+        with SessionLocal.begin() as session:
+            return session.execute(query).all()
+    except Exception as e:
+        print(f"[Error] Getting events: {e}")
+        return []
