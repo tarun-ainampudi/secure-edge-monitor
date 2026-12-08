@@ -33,7 +33,7 @@ class EventHandler:
                 if not line:
                     self.file_tracker[file_path] = file.tell()
                     break
-                if not line.endswith('\n'):
+                if not line.endswith("\n"):
                     break
                 self.handle_jsonl_line(line)
 

@@ -7,7 +7,6 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
-
 # Configuration
 LOG_DIR = Path("./edge_logs")
 
@@ -69,11 +68,7 @@ def timestamp():
 
 
 def create_event(
-    device_id=None,
-    subsystem=None,
-    severity=None,
-    metrics=None,
-    raw_message=None
+    device_id=None, subsystem=None, severity=None, metrics=None, raw_message=None
 ):
     """Generate a valid telemetry event."""
 
@@ -84,7 +79,7 @@ def create_event(
         "subsystem": subsystem or random.choice(SUBSYSTEMS),
         "severity": severity or random.choice(SEVERITIES),
         "metrics": metrics or {},
-        "raw_message": raw_message or "Telemetry event generated"
+        "raw_message": raw_message or "Telemetry event generated",
     }
 
 
@@ -107,14 +102,14 @@ def generate_normal(file, count=1):
             "cpu_usage": round(random.uniform(5, 75), 2),
             "memory_usage": round(random.uniform(20, 80), 2),
             "temperature": round(random.uniform(30, 65), 2),
-            "network_latency": round(random.uniform(5, 150), 2)
+            "network_latency": round(random.uniform(5, 150), 2),
         }
 
         event = create_event(
             subsystem=subsystem,
             severity=severity,
             metrics=metrics,
-            raw_message=f"Normal {subsystem} telemetry"
+            raw_message=f"Normal {subsystem} telemetry",
         )
 
         write_record(file, event)
@@ -135,9 +130,9 @@ def generate_error_burst(file, count=None):
             metrics={
                 "packet_loss": round(random.uniform(10, 100), 2),
                 "latency": round(random.uniform(500, 3000), 2),
-                "retry_count": random.randint(5, 50)
+                "retry_count": random.randint(5, 50),
             },
-            raw_message=f"Network failure cascade - occurrence {i + 1}"
+            raw_message=f"Network failure cascade - occurrence {i + 1}",
         )
 
         write_record(file, event)
@@ -150,43 +145,27 @@ def generate_malformed(file):
     malformed_records = [
         # Invalid JSON
         '{"event_id": "invalid-json", "severity": ERROR}',
-
         # Missing required fields
-        json.dumps({
-            "event_id": str(uuid.uuid4()),
-            "severity": "INFO"
-        }),
-
+        json.dumps({"event_id": str(uuid.uuid4()), "severity": "INFO"}),
         # Invalid severity type
-        json.dumps({
-            **create_event(),
-            "severity": 12345
-        }),
-
+        json.dumps({**create_event(), "severity": 12345}),
         # Invalid metrics type
-        json.dumps({
-            **create_event(),
-            "metrics": "not-a-dictionary"
-        }),
-
+        json.dumps({**create_event(), "metrics": "not-a-dictionary"}),
         # Invalid timestamp
-        json.dumps({
-            **create_event(),
-            "timestamp": "not-a-valid-timestamp"
-        }),
-
+        json.dumps({**create_event(), "timestamp": "not-a-valid-timestamp"}),
         # Missing event ID
-        json.dumps({
-            "timestamp": timestamp(),
-            "device_id": "edge-device-001",
-            "subsystem": "network",
-            "severity": "INFO",
-            "metrics": {},
-            "raw_message": "Missing event ID"
-        }),
-
+        json.dumps(
+            {
+                "timestamp": timestamp(),
+                "device_id": "edge-device-001",
+                "subsystem": "network",
+                "severity": "INFO",
+                "metrics": {},
+                "raw_message": "Missing event ID",
+            }
+        ),
         # Invalid JSON structure
-        '[1, 2, 3, 4]'
+        "[1, 2, 3, 4]",
     ]
 
     # Emit one or two random malformed rows per occurrence
@@ -208,11 +187,8 @@ def generate_adversarial(file):
         event = create_event(
             subsystem="authentication",
             severity="WARNING",
-            metrics={
-                "suspicious_input": True,
-                "payload_length": len(payload)
-            },
-            raw_message=payload
+            metrics={"suspicious_input": True, "payload_length": len(payload)},
+            raw_message=payload,
         )
 
         write_record(file, event)
@@ -226,7 +202,7 @@ def generate_partial_write(file):
         subsystem="storage",
         severity="INFO",
         metrics={"disk_usage": 85.5},
-        raw_message="Partial write test"
+        raw_message="Partial write test",
     )
 
     serialized = json.dumps(event) + "\n"

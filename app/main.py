@@ -161,7 +161,9 @@ def dead_letters(limit: int = Query(50, ge=1, le=500)):
 def diagnostics_query(body: DiagnosticsRequest):
     # Expected response once implemented:
     # {root_cause_hypothesis, cited_event_ids, recommended_actions, security_alerts}
-    raise HTTPException(status_code=501, detail="Diagnostics agent is not implemented yet")
+    raise HTTPException(
+        status_code=501, detail="Diagnostics agent is not implemented yet"
+    )
 
 
 # Must be last so it doesn't shadow the API routes

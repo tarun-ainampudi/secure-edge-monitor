@@ -11,12 +11,8 @@ def valid_event():
         "device_id": "edge-device-001",
         "subsystem": "CPU",
         "severity": "INFO",
-        "metrics": {
-            "cpu_usage": 45.7,
-            "temperature": 38.6,
-            "memory_usage": 72.5
-        },
-        "raw_message": "CPU usage is normal"
+        "metrics": {"cpu_usage": 45.7, "temperature": 38.6, "memory_usage": 72.5},
+        "raw_message": "CPU usage is normal",
     }
 
 
@@ -51,9 +47,7 @@ def test_invalid_metrics_type():
 # Test 4: Invalid metric value
 def test_invalid_metric_value():
     data = valid_event()
-    data["metrics"] = {
-        "cpu_usage": "high"
-    }
+    data["metrics"] = {"cpu_usage": "high"}
 
     with pytest.raises(ValidationError):
         Event(**data)
@@ -81,10 +75,7 @@ def test_empty_metrics():
 # Test 7: Integer metrics should be accepted
 def test_integer_metrics():
     data = valid_event()
-    data["metrics"] = {
-        "cpu_usage": 45,
-        "memory_usage": 70
-    }
+    data["metrics"] = {"cpu_usage": 45, "memory_usage": 70}
 
     event = Event(**data)
 
@@ -109,4 +100,3 @@ def test_timestamp_format():
 
     with pytest.raises(ValidationError):
         Event(**data)
-
