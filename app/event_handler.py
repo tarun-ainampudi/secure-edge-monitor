@@ -17,9 +17,11 @@ class EventHandler:
         if reason:
             # Write to dead file
             self.write_invalid_line(line, reason)
+            print(f"[Dead File] Reason: {reason}")
         else:
             # Write to db
             insert_event(obj)
+            print(f"[DB] Obj: {obj}")
             self.handler_stats["valid_events"] += 1
 
     def handle_file_events(self, file_path):
@@ -30,6 +32,8 @@ class EventHandler:
                 line = file.readline()
                 if not line:
                     self.file_tracker[file_path] = file.tell()
+                    break
+                if not line.endswith('\n'):
                     break
                 self.handle_jsonl_line(line)
 
