@@ -7,7 +7,7 @@ from app.models import Event
 def valid_event():
     return {
         "event_id": "evt-001",
-        "timestamp": "2026-12-08T04:40:00+00:00",
+        "timestamp": "2026-12-08T05:08:24.295944+00:00",
         "device_id": "edge-device-001",
         "subsystem": "CPU",
         "severity": "INFO",
@@ -100,3 +100,13 @@ def test_extra_fields():
     event = Event(**data)
 
     assert not hasattr(event, "unknown_field")
+
+
+# Test 9: Timestamp
+def test_timestamp_format():
+    data = valid_event()
+    data["timestamp"] = "unexpected"
+
+    with pytest.raises(ValidationError):
+        Event(**data)
+

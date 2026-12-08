@@ -1,11 +1,29 @@
+import json
+from datetime import datetime
 from pydantic import BaseModel, ValidationError
+
 
 class Event(BaseModel):
     event_id: str
-    timestamp: str
+    timestamp: datetime
     device_id: str
     subsystem: str
     severity: str
     metrics: dict[str, float]
     raw_message: str
 
+    @classmethod
+    def validate_event(cls, data):
+        try:
+            return cls(**json.loads(data)), None
+
+        except ValidationError as e:
+            errors = []
+            for error in e.errors():
+                field = ".".join(str(x) for x in error["loc"])
+                reason = error["msg"]
+                errors.append(f"{field} - {reason}")
+            return None, f"{", ".join(errors)}"
+
+        except Exception as e:
+            return None, f"{e}"
