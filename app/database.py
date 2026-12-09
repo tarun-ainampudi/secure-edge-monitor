@@ -168,3 +168,64 @@ def get_events(limit=20, offset=0, device_id=None, severity=None, acknowledged=N
     except Exception as e:
         print(f"[Error] Getting events: {e}")
         return []
+
+
+def to_dict(row):
+    """Convert a SQLAlchemy row (ORM entity or plain columns) to a dict."""
+    first = row[0]
+    if isinstance(first, EventRecord):
+        return {c.name: getattr(first, c.name) for c in EventRecord.__table__.columns}
+    return dict(row._mapping)
+
+
+def get_recent_errors(limit=20):
+    try:
+        with SessionLocal.begin() as session:
+            query = (
+                select(EventRecord)
+                .where(EventRecord.severity.in_(("ERROR", "CRITICAL")))
+                .order_by(EventRecord.timestamp.desc())
+                .limit(limit)
+            )
+            result = session.execute(query).all()
+            if len(result) > 0:
+                return f"Recent Errors: {[to_dict(row) for row in result]}"
+            else:
+                return f"No recent errors found"
+    except Exception as e:
+        print(f"[Error] Getting recent errors: {e}")
+        return "Can't get recent errors at the moment"
+
+
+def get_device_summary(device_id=None):
+    if not device_id:
+        return f"Latest events from all devices: {[to_dict(row) for row in get_latest_events()]}"
+    try:
+        with SessionLocal.begin() as session:
+            query = (
+                select(EventRecord.severity, func.count().label("count"))
+                .where(EventRecord.device_id == device_id)
+                .group_by(EventRecord.severity)
+            )
+            result = session.execute(query).all()
+            if len(result) > 0:
+                return f"{device_id} summary: {[to_dict(row) for row in result]}"
+            else:
+                return f"No records found for {device_id}"
+    except Exception as e:
+        print(f"[Error] Getting device summary: {e}")
+        return f"Can't get {device_id} summary at the moment"
+
+
+def search_telemetry_logs(
+    limit=5, offset=0, device_id=None, severity=None, acknowledged=None
+):
+    result = get_events(limit, offset, device_id, severity, acknowledged)
+    if len(result) > 0:
+        return f"Specified Logs: {[to_dict(row) for row in result]}"
+    else:
+        return f"No records found with specified parameters"
+
+
+def get_system_stats():
+    return str(get_stats())

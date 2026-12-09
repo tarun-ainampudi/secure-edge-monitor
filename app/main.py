@@ -10,7 +10,6 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from database import (
-    EventRecord,
     delete_event,
     get_event,
     get_events,
@@ -19,8 +18,10 @@ from database import (
     init_db,
     insert_event,
     update_event_ack,
+    to_dict,
 )
 from event_handler import INVALID_ROW_FILE, LOG_DIR, EventHandler
+from llm_helper import get_response
 from file_observer import FileObserver
 from models import Event
 
@@ -48,14 +49,6 @@ app = FastAPI(title="Edge Monitor", lifespan=lifespan)
 
 
 # ---------- Helpers ----------
-def to_dict(row):
-    """Convert a SQLAlchemy row (ORM entity or plain columns) to a dict."""
-    first = row[0]
-    if isinstance(first, EventRecord):
-        return {c.name: getattr(first, c.name) for c in EventRecord.__table__.columns}
-    return dict(row._mapping)
-
-
 def read_dead_letters():
     if not os.path.exists(INVALID_ROW_FILE):
         return []
@@ -70,6 +63,7 @@ class AckRequest(BaseModel):
 
 class DiagnosticsRequest(BaseModel):
     question: str
+    model: str = "local"
 
 
 # ---------- Health & Stats ----------
@@ -159,11 +153,7 @@ def dead_letters(limit: int = Query(50, ge=1, le=500)):
 # ---------- Diagnostics (agent not implemented yet) ----------
 @app.post("/api/v1/diagnostics/query")
 def diagnostics_query(body: DiagnosticsRequest):
-    # Expected response once implemented:
-    # {root_cause_hypothesis, cited_event_ids, recommended_actions, security_alerts}
-    raise HTTPException(
-        status_code=501, detail="Diagnostics agent is not implemented yet"
-    )
+    return get_response(body.question, body.model)
 
 
 # Must be last so it doesn't shadow the API routes
