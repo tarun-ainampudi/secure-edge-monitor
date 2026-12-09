@@ -125,17 +125,17 @@ function addMessage(html, type) {
   return div;
 }
 
-function list(items) {
-  return items?.length ? `<ul>${items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>` : "<div>None</div>";
+function list(items, fmt = (i) => i) {
+  return items?.length ? `<ul>${items.map((i) => `<li>${esc(fmt(i))}</li>`).join("")}</ul>` : "<div>None</div>";
 }
 
-// Renders the strict JSON response from /diagnostics/query
 function renderDiagnostics(r) {
   return `
     <h4>Root cause hypothesis</h4><div>${esc(r.root_cause_hypothesis)}</div>
+    <h4>Tools invoked</h4>${list(r.tools_invoked)}
     <h4>Cited events</h4>${list(r.cited_event_ids)}
-    <h4>Recommended actions</h4>${list(r.recommended_actions)}
-    <h4>Security alerts</h4><div class="alert">${list(r.security_alerts)}</div>`;
+    <h4>Recommended actions</h4>${list(r.recommended_actions, (a) => `${a.action} (risk: ${a.risk}) - ${a.rationale}`)}
+    <h4>Security alerts</h4><div class="alert">${list(r.security_alerts, (a) => `${a.category}: ${a.excerpt}`)}</div>`;
 }
 
 chatForm.addEventListener("submit", async (ev) => {
