@@ -1,3 +1,4 @@
 edge_logs/
 __pycache__/
 data/
+.env

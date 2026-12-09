@@ -4,3 +4,6 @@ sqlalchemy
 pydantic
 watchdog
 pytest
+python-dotenv
+ollama
+google-genai
